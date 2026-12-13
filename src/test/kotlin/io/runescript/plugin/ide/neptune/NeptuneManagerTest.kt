@@ -3,8 +3,11 @@ package io.runescript.plugin.ide.neptune
 import com.intellij.execution.configurations.SimpleJavaParameters
 import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.application.ex.ApplicationManagerEx
+import com.intellij.openapi.application.runWriteAction
 import com.intellij.openapi.components.service
 import com.intellij.openapi.externalSystem.model.ExternalSystemException
+import com.intellij.openapi.projectRoots.JavaSdk
+import com.intellij.openapi.projectRoots.ProjectJdkTable
 import com.intellij.openapi.util.Pair
 import com.intellij.openapi.util.io.FileUtil
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
@@ -74,14 +77,52 @@ class NeptuneManagerTest : BasePlatformTestCase() {
         assertEquals(resolveNeptuneJvmExecutable(""), executionSettings.jvmExecutablePath)
     }
 
-    fun testReportsDeletedNeptuneJvm() {
+    fun testMissingNeptuneJvmFallsBackWithoutChangingProjectSettings() {
         val settings = project.service<NeptuneSettings>()
         settings.neptuneHome = createNeptuneHome().toString()
+        settings.launcherJre = "17"
+
+        val executionSettings =
+            NeptuneManager()
+                .executionSettingsProvider
+                .`fun`(Pair.create(project, project.basePath!!))
+
+        assertEquals(resolveNeptuneJvmExecutable(""), executionSettings.jvmExecutablePath)
+        assertEquals("17", settings.state.launcherJre)
+    }
+
+    fun testMissingLauncherUsesRuntimeUntilConfiguredSdkIsRestored() {
+        val home = FileUtil.createTempDirectory("neptune-jdk-", null, true).toPath()
+        val table = ProjectJdkTable.getInstance()
+        val sdk = table.createSdk("neptune-test-jdk", JavaSdk.getInstance())
+        runWriteAction {
+            val modificator = sdk.sdkModificator
+            modificator.homePath = FileUtil.toSystemIndependentName(home.toString())
+            modificator.commitChanges()
+            table.addJdk(sdk, testRootDisposable)
+        }
+
+        val runtime = resolveNeptuneJvmExecutable("")
+        assertEquals(runtime, resolveNeptuneJvmExecutable(sdk.name))
+
+        val launcher = Files.createDirectories(home.resolve("bin")).resolve(Path.of(runtime).fileName)
+        Files.createFile(launcher)
+        assertTrue(launcher.toFile().setExecutable(true))
+        assertEquals(launcher.toString(), resolveNeptuneJvmExecutable(sdk.name))
+    }
+
+    fun testApplyingUnrelatedSettingsPreservesMissingJvm() {
+        val settings = project.service<NeptuneSettings>()
         settings.launcherJre = "missing-jdk"
-
-        val error = getExecutionSettingsError()
-
-        assertEquals("Configured Neptune JVM 'missing-jdk' was not found", error.message)
+        val control = NeptuneSystemSettingsControl(settings)
+        try {
+            control.reset()
+            assertFalse(control.isModified)
+            control.apply(settings)
+            assertEquals("missing-jdk", settings.launcherJre)
+        } finally {
+            control.disposeUIResources()
+        }
     }
 
     private fun getExecutionSettingsError(): ExternalSystemException {

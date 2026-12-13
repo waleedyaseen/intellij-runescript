@@ -5,6 +5,7 @@ import com.intellij.execution.configurations.SimpleJavaParameters
 import com.intellij.openapi.application.PathManager
 import com.intellij.openapi.application.ex.ApplicationManagerEx
 import com.intellij.openapi.components.service
+import com.intellij.openapi.diagnostic.logger
 import com.intellij.openapi.externalSystem.ExternalSystemAutoImportAware
 import com.intellij.openapi.externalSystem.ExternalSystemConfigurableAware
 import com.intellij.openapi.externalSystem.ExternalSystemManager
@@ -16,11 +17,12 @@ import com.intellij.openapi.fileChooser.FileChooserDescriptor
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
 import com.intellij.openapi.options.Configurable
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.projectRoots.JavaSdk
+import com.intellij.openapi.projectRoots.JavaSdkType
 import com.intellij.openapi.projectRoots.ProjectJdkTable
 import com.intellij.openapi.util.Pair
 import com.intellij.util.Function
 import kotlinx.coroutines.Deferred
+import java.io.File
 import java.nio.file.Path
 
 class NeptuneManager :
@@ -79,21 +81,25 @@ class NeptuneManager :
 }
 
 internal fun resolveNeptuneJvmExecutable(configuredJre: String): String {
-    if (configuredJre.isBlank()) {
-        val executableName = if (System.getProperty("os.name").startsWith("Windows")) "java.exe" else "java"
-        val currentJvm = Path.of(System.getProperty("java.home"), "bin", executableName)
-        if (currentJvm.toFile().isFile) {
-            return currentJvm.toString()
+    if (configuredJre.isNotBlank()) {
+        val sdk = ProjectJdkTable.getInstance().findJdk(configuredJre)
+        val sdkType = sdk?.sdkType as? JavaSdkType
+        if (sdkType != null && !sdk.homePath.isNullOrBlank()) {
+            val executable = sdkType.getVMExecutablePath(sdk)?.let(::File)
+            if (executable != null && executable.isFile && executable.canExecute()) {
+                return executable.path
+            }
         }
-        throw ExternalSystemException("The IDE runtime JVM executable was not found at '$currentJvm'")
+        // SDK names are local to an IDE profile. Keep the selection so a later reload can use it again.
+        logger<NeptuneManager>().warn("Configured Neptune JVM '$configuredJre' is unavailable. Using the IDE runtime.")
     }
 
-    val javaSdk =
-        ProjectJdkTable
-            .getInstance()
-            .findJdk(configuredJre)
-            ?: throw ExternalSystemException("Configured Neptune JVM '$configuredJre' was not found")
-    return JavaSdk.getInstance().getVMExecutablePath(javaSdk)
+    val executableName = if (System.getProperty("os.name").startsWith("Windows")) "java.exe" else "java"
+    val currentJvm = Path.of(System.getProperty("java.home"), "bin", executableName).toFile()
+    if (currentJvm.isFile && currentJvm.canExecute()) {
+        return currentJvm.path
+    }
+    throw ExternalSystemException("The IDE runtime JVM executable is unavailable at '$currentJvm'. Select a Neptune JVM in settings.")
 }
 
 internal fun resolveNeptuneHome(

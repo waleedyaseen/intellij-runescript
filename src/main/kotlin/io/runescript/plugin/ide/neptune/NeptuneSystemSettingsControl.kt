@@ -12,6 +12,7 @@ import com.intellij.openapi.projectRoots.Sdk
 import com.intellij.openapi.roots.ui.configuration.SdkComboBox
 import com.intellij.openapi.roots.ui.configuration.SdkComboBoxModel
 import com.intellij.openapi.roots.ui.configuration.SdkComboBoxModel.Companion.createJdkComboBoxModel
+import com.intellij.openapi.roots.ui.configuration.SdkListItem
 import com.intellij.openapi.roots.ui.configuration.projectRoot.ProjectSdksModel
 import com.intellij.openapi.ui.BrowseFolderDescriptor.Companion.withPathToTextConvertor
 import com.intellij.openapi.ui.BrowseFolderDescriptor.Companion.withTextToPathConvertor
@@ -37,7 +38,7 @@ class NeptuneSystemSettingsControl(
     private var neptuneHome by neptuneHomeProperty
 
     private val selectedJdk: String
-        get() = jvmComboBox.getSelectedSdk()?.name ?: ""
+        get() = jvmComboBox.getSelectedSdk()?.name ?: (jvmComboBox.selectedItem as? SdkListItem.InvalidSdkItem)?.sdkName.orEmpty()
 
     private fun createJava17SdkModel(): SdkComboBoxModel {
         val project = settings.project
@@ -74,7 +75,7 @@ class NeptuneSystemSettingsControl(
                 row("Neptune JVM:") {
                     cell(jvmComboBox)
                         .align(AlignX.FILL)
-                        .comment("The JVM to use for running Neptune. Leave empty to use the IDE runtime.")
+                        .comment("Neptune uses the IDE runtime if the selected JVM is unavailable or no JVM is selected.")
                 }
                 row("Neptune home:") {
                     val fileChooserDescriptor =
