@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Recover missing Neptune modules after IntelliJ has restored the saved project model
 - Fall back to the IDE runtime when a saved Neptune JVM is unavailable so linked projects can still load
 
 ## [1.10.1] - 2026-11-05
