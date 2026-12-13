@@ -17,6 +17,25 @@ import io.runescript.plugin.lang.psi.RsStringLiteralContent
 import io.runescript.plugin.lang.psi.typechecker.TypeCheckingUtil
 
 class RuneScriptTypeCheckerInspectionTest : RsParserTestCase() {
+    fun testLongArrayCommandsAndInvalidElementType() {
+        val file =
+            myFixture.configureByText(
+                "main.cs2",
+                """
+                [proc,main]
+                def_longarray ${"$"}values = array_create(long, 0, 10);
+                def_long ${"$"}min = array_min(${"$"}values);
+                def_long ${"$"}max = array_max(${"$"}values);
+                array_create(hook, 0, 1);
+                array_create(array, 0, 1);
+                """.trimIndent(),
+            )
+        val script = PsiTreeUtil.findChildOfType(file, RsScript::class.java)!!
+        val diagnostics = TypeCheckingUtil.typeCheck(script.statementList)
+        assertEquals(listOf("hook", "array"), diagnostics.map { it.element.text })
+        assertTrue(diagnostics.all { it.message == "'%s' is not allowed to be used as an array." })
+    }
+
     fun testJumpExpressionIsRejectedWhenLabelTriggerIsUnavailable() {
         val file =
             myFixture.configureByText(

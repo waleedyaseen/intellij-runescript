@@ -2,6 +2,7 @@ package io.runescript.plugin.lang.psi.typechecker.command.impl.array
 
 import io.runescript.plugin.lang.psi.typechecker.TypeCheckingContext
 import io.runescript.plugin.lang.psi.typechecker.command.DynamicCommandHandler
+import io.runescript.plugin.lang.psi.typechecker.diagnostics.DiagnosticMessage
 import io.runescript.plugin.lang.psi.typechecker.type
 import io.runescript.plugin.lang.psi.typechecker.type.MetaType
 import io.runescript.plugin.lang.psi.typechecker.type.PrimitiveType
@@ -26,6 +27,12 @@ class ArrayCreateCommandHandler : DynamicCommandHandler {
 
         // check the base signature matches
         if (!checkArgumentTypes(BASE_EXPECTED_TYPES) || type == null) {
+            expression.type = MetaType.Error
+            return
+        }
+
+        if (!typeManager.getOptions(type.inner).allowArray) {
+            typeExpr.reportError(diagnostics, DiagnosticMessage.LOCAL_ARRAY_INVALID_TYPE, type.inner.representation)
             expression.type = MetaType.Error
             return
         }

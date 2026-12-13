@@ -14,6 +14,19 @@ class NeptuneModuleDataTest : TestCase() {
         assertTrue(enabledData.types.getOptions(longType).allowDeclaration)
     }
 
+    fun testLongArrayKeywordsFollowBothFeatureFlags() {
+        val enabled = NeptuneResolvedData().types
+        val disabled = NeptuneResolvedData(longArraySupport = false).types
+        val noLongs = NeptuneResolvedData(longSupport = false).types
+
+        assertTrue("def_longarray" in enabled.defineKeywords)
+        assertTrue("longarray" in enabled.typeKeywords)
+        assertNull(enabled.find("longarray", allowArray = true).code)
+        assertFalse("def_longarray" in disabled.defineKeywords)
+        assertFalse("longarray" in noLongs.typeKeywords)
+        assertTrue("def_long" in disabled.defineKeywords)
+    }
+
     fun testLoadStateRestoresResolvedRuntimeData() {
         val data = NeptuneModuleData()
         val state =

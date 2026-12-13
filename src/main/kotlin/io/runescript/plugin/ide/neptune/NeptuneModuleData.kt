@@ -106,6 +106,7 @@ data class NeptuneResolvedData(
         types.register("type", MetaType.Type(MetaType.Any))
         if (arraysV2) {
             types.register("array", ArrayType(MetaType.Any))
+            types.changeOptions("array") { allowArray = false }
         }
         setupDefaultTypeCheckers()
 
@@ -115,10 +116,9 @@ data class NeptuneResolvedData(
         // register types
         types.registerAll<ScriptVarType>()
         types.register("param", ParamCommandHandler.PARAM_ANY)
-        if (!longSupport) {
-            types.changeOptions("long") {
-                allowDeclaration = false
-            }
+        types.changeOptions("long") {
+            allowDeclaration = longSupport
+            allowArray = longSupport && longArraySupport
         }
 
         // special types for commands

@@ -28,9 +28,11 @@ class ArrayMinMaxCommandHandler : DynamicCommandHandler {
             return
         }
 
-        val validType = ALLOWED_TYPES.any { checkArgumentTypes(ArrayType(it), false) }
-        if (!validType) {
-            expression.reportError(diagnostics, INVALID_TYPE_MESSAGE, array1ExprType.representation)
+        val longArrays = typeManager.getOptions(PrimitiveType.LONG).allowArray
+        val inner = array1ExprType.inner
+        if (inner != PrimitiveType.INT && inner != PrimitiveType.STRING && !(longArrays && inner == PrimitiveType.LONG)) {
+            val expected = if (longArrays) "'intarray', 'stringarray', or 'longarray'" else "'intarray' or 'stringarray'"
+            expression.reportError(diagnostics, INVALID_TYPE_MESSAGE, array1ExprType.representation, expected)
             expression.type = MetaType.Error
             return
         }
@@ -39,8 +41,7 @@ class ArrayMinMaxCommandHandler : DynamicCommandHandler {
     }
 
     private companion object {
-        const val INVALID_TYPE_MESSAGE = "Type mismatch: '%s' was given but 'intarray' or 'stringarray' was expected."
+        const val INVALID_TYPE_MESSAGE = "Type mismatch: '%s' was given but %s was expected."
         val BASE_EXPECTED_TYPES = ArrayType(MetaType.Any)
-        val ALLOWED_TYPES = listOf(PrimitiveType.INT, PrimitiveType.STRING)
     }
 }

@@ -436,14 +436,7 @@ class TypeChecking(
             )
         }
 
-        type =
-            if (type != null) {
-                // convert type into an array of type
-                ArrayType(type)
-            } else {
-                // type doesn't exist so give it error type
-                MetaType.Error
-            }
+        type = if (type != null && typeManager.getOptions(type).allowArray) ArrayType(type) else MetaType.Error
 
         variable.type = type
 
