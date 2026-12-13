@@ -77,7 +77,7 @@ internal fun insideOpenSwitchBody(
 }
 
 internal fun currentWordPrefix(
-    text: String,
+    text: CharSequence,
     offset: Int,
 ): String {
     var index = (offset - 1).coerceAtMost(text.lastIndex)

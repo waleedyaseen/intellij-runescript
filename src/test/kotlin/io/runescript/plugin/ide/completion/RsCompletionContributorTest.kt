@@ -22,6 +22,165 @@ class RsCompletionContributorTest : BasePlatformTestCase() {
         }
     }
 
+    fun testParameterValueCompletionUsesParameterType() {
+        configure(
+            """
+            [proc,main](string ${"$"}label, int ${"$"}count)
+            def_string ${"$"}result = "<int0=<caret>>";
+            """,
+        )
+
+        assertBefore("${"$"}count", "${"$"}label")
+        assertDoesNotContain("def_int", "return")
+    }
+
+    fun testUnfinishedParameterValueCompletion() {
+        configure(
+            """
+            [proc,main](string ${"$"}label, int ${"$"}count)
+            def_string ${"$"}result = "<int0=<caret>";
+            """,
+        )
+        assertBefore("${"$"}count", "${"$"}label")
+    }
+
+    fun testParameterAssignmentSnippetReusesClosingBracket() {
+        completeAndSelect(
+            """
+            [proc,main]
+            def_string ${"$"}result = "<in<caret>>";
+            """,
+            "int_",
+        )
+        myFixture.checkResult(
+            """
+            [proc,main]
+            def_string ${"$"}result = "<int_<caret>=>";
+            """.trimIndent(),
+        )
+    }
+
+    fun testParameterValueCompletionPreservesVariableMarker() {
+        completeAndSelect(
+            """
+            [proc,main](int ${"$"}count)
+            def_string ${"$"}result = "<int0=${"$"}co<caret>>";
+            """,
+            "${"$"}count",
+        )
+        myFixture.checkResult(
+            """
+            [proc,main](int ${"$"}count)
+            def_string ${"$"}result = "<int0=${"$"}count<caret>>";
+            """.trimIndent(),
+        )
+    }
+
+    fun testParameterCompletionSuggestsAssignedNamesAndCommands() {
+        myFixture.addFileToProject("commands.cs2", "[command,str_format]()(string)")
+        configure(
+            """
+            [proc,main]
+            def_string ${"$"}result = "<str_title="Title"><str<caret>>";
+            """,
+        )
+        assertContainsElements(lookupStrings(), "str_title", "str_format")
+    }
+
+    fun testParameterCompletionWithoutFeatureMetadata() {
+        module.neptuneModuleData.loadState(module.neptuneModuleData.state.copy(parameterizedStrings = false))
+        myFixture.configureByText("main.cs2", "[proc,main]\ndef_string \$s = \"<int_xpp=1><int<caret>>\";")
+        myFixture.complete(CompletionType.BASIC, 2)
+        assertContainsElements(lookupStrings(), "int_xpp", "int_")
+    }
+
+    fun testNestedConditionCompletesReturnedAndOuterParameters() {
+        myFixture.addFileToProject(
+            "pack.cs2",
+            """
+            [proc,ps_pack_num](int ${"$"}n)(string)
+            return("<str_num="one"><int_num=${"$"}n>");
+            [proc,unused]()(string)
+            return("<int_unused=2>");
+            """.trimIndent(),
+        )
+        configure(
+            """
+            [proc,main]()(string)
+            return("<int_outer=1><~ps_pack_num(1)><"<cond,<caret>,a,b>"><int_later=1>");
+            """,
+        )
+        assertContainsElements(lookupStrings(), "int_outer", "int_num", "str_num")
+        assertDoesNotContain("int_later", "int_unused")
+    }
+
+    fun testParameterCompletionFollowsForwardedReturn() {
+        myFixture.addFileToProject(
+            "pack.cs2",
+            """
+            [proc,pack]()(string)
+            return("<int_num=1>");
+            [proc,wrap]()(string)
+            return(~pack());
+            """.trimIndent(),
+        )
+        configure(
+            """
+            [proc,main]()(string)
+            return("<~wrap()><"<int<caret>>">");
+            """,
+        )
+        assertContainsElements(lookupStrings(), "int_num", "int_")
+    }
+
+    fun testSwitchSelectorCompletesEarlierParameterNamesOnly() {
+        configure(
+            """
+            [proc,main]
+            def_string ${"$"}result = "<int_xpp=0><int_xpp_sw=1><switch,int_x<caret>,a,b,><int_x_later=1>";
+            """,
+        )
+        assertContainsElements(lookupStrings(), "int_xpp", "int_xpp_sw")
+        assertDoesNotContain("int_x_later")
+    }
+
+    fun testParameterTagCompletionWithoutClosingBracket() {
+        completeAndSelect(
+            """
+            [proc,main]
+            def_string ${"$"}result = "<con<caret>";
+            """,
+            "cond",
+        )
+        myFixture.checkResult(
+            """
+            [proc,main]
+            def_string ${"$"}result = "<cond,<caret>,>";
+            """.trimIndent(),
+        )
+    }
+
+    fun testParameterValueNestedCommandCompletion() {
+        addScriptFixtures()
+        configure(
+            """
+            [proc,main](int ${"$"}count, string ${"$"}label)
+            def_string ${"$"}result = "<str0=two_args(<caret>, "text")>";
+            """,
+        )
+        assertBefore("${"$"}count", "${"$"}label")
+    }
+
+    fun testStringTagCompletionDoesNotLeakIntoPlainText() {
+        configure(
+            """
+            [proc,main]
+            def_string ${"$"}result = "text <caret>";
+            """,
+        )
+        assertDoesNotContain("switch", "cond", "col", "str_", "def_int")
+    }
+
     fun testLocalCompletionDoesNotLeakFromPreviousScript() {
         configure(
             """

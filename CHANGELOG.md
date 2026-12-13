@@ -6,6 +6,7 @@
 - Rename string parameters within their literal, find usages, and show their type and assignment on hover
 - Recover missing Neptune modules after IntelliJ has restored the saved project model
 - Fall back to the IDE runtime when a saved Neptune JVM is unavailable so linked projects can still load
+- Parse and highlight Neptune parameterized strings, complete tags and parameter names, and type-check embedded expressions
 - Support Neptune's long array feature in declarations, completion, and array commands
 
 ## [1.10.1] - 2026-11-05

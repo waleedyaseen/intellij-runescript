@@ -11,6 +11,7 @@ import com.intellij.psi.util.PsiTreeUtil
 import io.runescript.plugin.lang.RuneScript
 import io.runescript.plugin.lang.doc.psi.api.RsDoc
 import io.runescript.plugin.lang.psi.RsArgumentList
+import io.runescript.plugin.lang.psi.RsElementTypes
 import io.runescript.plugin.lang.psi.RsTokenTypesSets
 
 class RsCompletionContributor : CompletionContributor() {
@@ -19,6 +20,11 @@ class RsCompletionContributor : CompletionContributor() {
             CompletionType.BASIC,
             base().and(notCommentOrString()),
             RsCompletionProvider(),
+        )
+        extend(
+            CompletionType.BASIC,
+            base(),
+            RsStringTagCompletionProvider(),
         )
         extend(
             CompletionType.BASIC,
@@ -36,26 +42,54 @@ class RsCompletionContributor : CompletionContributor() {
         if (element != null && PsiTreeUtil.getParentOfType(element, RsDoc::class.java, false) != null) {
             return CompletionUtil.DUMMY_IDENTIFIER_TRIMMED
         }
+        val text = context.editor.document.charsSequence
+        val offset = context.startOffset
+        val prefix = currentWordPrefix(text, offset)
+        val start = offset - prefix.length
+        val opener = if (start > 0 && text[start - 1] == '<') context.file.findElementAt(start - 1) else null
+        val tag = opener != null && opener.node.elementType in RsTokenTypesSets.STRING_TAGS
+        val closing = element?.node?.elementType
+        if (tag || closing == RsElementTypes.STRING_INTERPOLATION_END || insideStringExpression(context)) {
+            // A call-shaped dummy keeps <str...> eligible for command completion as well as parameter reads.
+            val call = if (tag && !hasArgumentListAfter(context)) "()" else ""
+            val end = if (closing == RsElementTypes.STRING_START) ">" else ""
+            return CompletionUtil.DUMMY_IDENTIFIER_TRIMMED + call + end
+        }
         val parent = element?.parent
         if (parent is RsArgumentList) {
             return CompletionUtil.DUMMY_IDENTIFIER_TRIMMED
         }
-        if (hasIdentifierPrefix(context) && hasArgumentListAfter(context)) {
+        if (prefix.isNotEmpty() && hasArgumentListAfter(context)) {
             return CompletionUtil.DUMMY_IDENTIFIER_TRIMMED
         }
-        if (hasIdentifierPrefix(context)) {
+        if (prefix.isNotEmpty()) {
             return ""
         }
         return "${CompletionUtil.DUMMY_IDENTIFIER};"
     }
 
-    private fun hasIdentifierPrefix(context: CompletionInitializationContext): Boolean {
+    // Unfinished calls can lose their enclosing PSI. Check nearby tokens before inserting a statement terminator.
+    private fun insideStringExpression(context: CompletionInitializationContext): Boolean {
         val offset = context.startOffset
-        if (offset <= 0) {
-            return false
+        if (offset == 0) return false
+        val document = context.editor.document
+        val lineStart = document.getLineStartOffset(document.getLineNumber(offset))
+        var leaf = context.file.findElementAt(offset - 1)
+        while (leaf != null && leaf.textRange.startOffset >= lineStart) {
+            when (leaf.node.elementType) {
+                RsElementTypes.STRING_INTERPOLATION_START, RsElementTypes.STRING_PARAMETER_ASSIGN_START -> return true
+
+                RsElementTypes.STRING_START,
+                RsElementTypes.STRING_END,
+                RsElementTypes.STRING_INTERPOLATION_END,
+                RsElementTypes.SEMICOLON,
+                RsElementTypes.LBRACE,
+                RsElementTypes.RBRACE,
+                -> return false
+            }
+            leaf = PsiTreeUtil.prevLeaf(leaf)
         }
-        val previous = context.editor.document.charsSequence[offset - 1]
-        return previous.isLetterOrDigit() || previous == '_' || previous == '.' || previous == ':'
+        return false
     }
 
     private fun hasArgumentListAfter(context: CompletionInitializationContext): Boolean {

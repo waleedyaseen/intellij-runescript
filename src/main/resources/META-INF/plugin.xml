@@ -126,6 +126,7 @@
         <spellchecker.bundledDictionaryProvider implementation="io.runescript.plugin.ide.spellchecker.RsBundledDictionaryProvider"/>
 
         <!-- Code Completion -->
+        <typedHandler implementation="io.runescript.plugin.ide.completion.RsStringTypedHandler"/>
         <completion.contributor language="RuneScript" implementationClass="io.runescript.plugin.ide.completion.RsCompletionContributor"/>
         <structuralsearch.profile implementation="io.runescript.plugin.ide.structuralSearch.RsStructuralSearchProfile"/>
 

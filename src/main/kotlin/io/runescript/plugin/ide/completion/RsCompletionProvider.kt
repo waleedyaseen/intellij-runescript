@@ -44,9 +44,11 @@ import io.runescript.plugin.lang.psi.RsScopedVariableExpression
 import io.runescript.plugin.lang.psi.RsScript
 import io.runescript.plugin.lang.psi.RsStatement
 import io.runescript.plugin.lang.psi.RsStatementList
+import io.runescript.plugin.lang.psi.RsStringInterpolationExpression
 import io.runescript.plugin.lang.psi.RsSwitchCase
 import io.runescript.plugin.lang.psi.RsSwitchStatement
 import io.runescript.plugin.lang.psi.RsTypeName
+import io.runescript.plugin.lang.psi.expectedValueType
 import io.runescript.plugin.lang.psi.isForArrayDeclaration
 import io.runescript.plugin.lang.psi.isForVariableDeclaration
 import io.runescript.plugin.lang.psi.scope.RsScopesUtil
@@ -1205,6 +1207,25 @@ class RsCompletionProvider : RsCompletionProviderBase() {
         ): RsCompletionRequest {
             val document = parameters.editor.document
             val offset = parameters.offset.coerceIn(0, document.textLength)
+            val part = position.parentOfType<RsStringInterpolationExpression>()
+            if (part != null) {
+                val arguments = position.parentOfType<RsArgumentList>()
+                val expected =
+                    if (arguments != null && PsiTreeUtil.isAncestor(part, arguments, true)) {
+                        argumentExpectedType(position, document, offset)
+                    } else {
+                        part.expectedValueType
+                    }
+                val intent =
+                    when (position.parent) {
+                        is RsLocalVariableExpression -> RsCompletionIntent.LocalVariable
+                        is RsScopedVariableExpression -> RsCompletionIntent.ScopedVariable
+                        is RsConstantExpression -> RsCompletionIntent.Constant
+                        is RsGosubExpression -> RsCompletionIntent.ProcScript
+                        else -> RsCompletionIntent.Expression
+                    }
+                return RsCompletionRequest(intent, expectedType = expected)
+            }
             if (isScriptTriggerPosition(document, offset)) {
                 return RsCompletionRequest(RsCompletionIntent.ScriptTrigger)
             }
