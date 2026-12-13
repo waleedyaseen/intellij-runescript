@@ -56,6 +56,8 @@
         <!-- Rename Handler -->
         <renameHandler implementation="io.runescript.plugin.ide.refactoring.RsMemberInplaceRenameHandler"/>
         <renamePsiElementProcessor implementation="io.runescript.plugin.ide.refactoring.RsRenameProcessor"/>
+        <renamePsiElementProcessor implementation="io.runescript.plugin.ide.refactoring.RsStringParameterRenameProcessor"/>
+        <renameInputValidator implementation="io.runescript.plugin.ide.refactoring.RsStringParameterRenameValidator"/>
         <lang.namesValidator language="RuneScript" implementationClass="io.runescript.plugin.ide.refactoring.RsNamesValidator"/>
         <lang.namesValidator language="RuneScriptSymbol" implementationClass="io.runescript.plugin.ide.refactoring.RsNamesValidator"/>
         <lang.refactoringSupport language="RuneScript" implementationClass="io.runescript.plugin.ide.refactoring.RsRefactoringSupportProvider"/>

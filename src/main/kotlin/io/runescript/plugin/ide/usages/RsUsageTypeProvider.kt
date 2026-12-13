@@ -9,11 +9,15 @@ import io.runescript.plugin.lang.doc.psi.impl.RsDocName
 import io.runescript.plugin.lang.psi.RsCallExpression
 import io.runescript.plugin.lang.psi.RsHookFragment
 import io.runescript.plugin.lang.psi.RsLocalVariableExpression
+import io.runescript.plugin.lang.psi.RsStringParameterDeclaration
+import io.runescript.plugin.lang.psi.RsStringParameterRead
 import io.runescript.plugin.symbollang.psi.RsSymSymbol
 import java.util.function.Supplier
 
 class RsUsageTypeProvider : UsageTypeProvider {
     override fun getUsageType(element: PsiElement): UsageType? {
+        if (parentOrSelf<RsStringParameterRead>(element) != null) return UsageType.READ
+        if (parentOrSelf<RsStringParameterDeclaration>(element) != null) return UsageType.WRITE
         val local = parentOrSelf<RsLocalVariableExpression>(element)
         if (local != null) {
             return when (RsReadWriteAccessDetector().getExpressionAccess(local)) {

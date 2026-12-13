@@ -24,6 +24,10 @@ import io.runescript.plugin.lang.psi.RsLocalVariableDeclarationStatement
 import io.runescript.plugin.lang.psi.RsLocalVariableExpression
 import io.runescript.plugin.lang.psi.RsParameter
 import io.runescript.plugin.lang.psi.RsScript
+import io.runescript.plugin.lang.psi.RsStringInterpolationExpression
+import io.runescript.plugin.lang.psi.RsStringParameterDeclaration
+import io.runescript.plugin.lang.psi.RsStringParameterRead
+import io.runescript.plugin.lang.psi.expectedValueType
 import io.runescript.plugin.lang.psi.qualifiedName
 import java.util.function.Consumer
 
@@ -45,6 +49,24 @@ class RsDocumentationProvider : AbstractDocumentationProvider() {
 
     private fun getDescription(element: PsiElement?): String? {
         when (element) {
+            is RsStringParameterRead -> {
+                return getDescription(element.reference?.resolve())
+            }
+
+            is RsStringParameterDeclaration -> {
+                val assignment = element.parent as? RsStringInterpolationExpression ?: return null
+                val builder = StringBuilder()
+                builder.appendKeyword("string parameter ")
+                builder.appendHighlighted(element.text, RsSyntaxHighlighterColors.TAG_PARAMETER)
+                builder.appendColon(": ")
+                builder.appendKeyword(assignment.expectedValueType.representation)
+                assignment.expression?.let {
+                    builder.append(" = ")
+                    builder.appendHighlighted(it.text, RsSyntaxHighlighterColors.IDENTIFIER)
+                }
+                return builder.toString()
+            }
+
             is RsLocalVariableExpression -> {
                 val builder = StringBuilder()
                 val parameterDoc = findParamDoc(element)

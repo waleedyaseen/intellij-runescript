@@ -15,6 +15,8 @@ import io.runescript.plugin.lang.psi.RsParameter
 import io.runescript.plugin.lang.psi.RsPostfixExpression
 import io.runescript.plugin.lang.psi.RsPrefixExpression
 import io.runescript.plugin.lang.psi.RsScopedVariableExpression
+import io.runescript.plugin.lang.psi.RsStringParameterDeclaration
+import io.runescript.plugin.lang.psi.RsStringParameterRead
 import io.runescript.plugin.symbollang.psi.RsSymSymbol
 import io.runescript.plugin.symbollang.psi.isVarFile
 
@@ -23,10 +25,11 @@ class RsReadWriteAccessDetector : ReadWriteAccessDetector() {
         if (element is RsSymSymbol) {
             return element.containingFile?.isVarFile() ?: false
         }
-        return element is RsLocalVariableExpression
+        return element is RsLocalVariableExpression || element is RsStringParameterDeclaration
     }
 
     override fun isDeclarationWriteAccess(element: PsiElement): Boolean {
+        if (element is RsStringParameterDeclaration) return true
         require(element is RsLocalVariableExpression || element is RsSymSymbol)
         return when (val parent = element.parent) {
             is RsLocalVariableDeclarationStatement -> parent.initializer != null
@@ -45,6 +48,8 @@ class RsReadWriteAccessDetector : ReadWriteAccessDetector() {
     ): Access = getExpressionAccess(reference.element)
 
     override fun getExpressionAccess(expression: PsiElement): Access {
+        if (expression is RsStringParameterRead) return Access.Read
+        if (expression is RsStringParameterDeclaration) return Access.Write
         require(
             expression is RsLocalVariableExpression ||
                 expression is RsScopedVariableExpression ||
