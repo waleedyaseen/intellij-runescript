@@ -15,9 +15,13 @@ import io.runescript.plugin.lang.psi.RsElementTypes.INTEGER
 import io.runescript.plugin.lang.psi.RsElementTypes.LONG
 import io.runescript.plugin.lang.psi.RsElementTypes.SEMICOLON
 import io.runescript.plugin.lang.psi.RsElementTypes.STRING_END
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PARAMETER_CONTROL
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PARAMETER_FORMAT
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PARAMETER_NAME
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PARAMETER_REFERENCE
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PARAMETER_VALUE
 import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PART
 import io.runescript.plugin.lang.psi.RsElementTypes.STRING_START
-import io.runescript.plugin.lang.psi.RsElementTypes.STRING_TAG
 import io.runescript.plugin.lang.psi.RsElementTypes.TYPE_LITERAL
 import io.runescript.plugin.lang.psi.RsTokenTypes.BLOCK_COMMENT
 import io.runescript.plugin.lang.psi.RsTokenTypes.LINE_COMMENT
@@ -26,6 +30,7 @@ import io.runescript.plugin.lang.psi.RsTokenTypesSets.BRACKETS
 import io.runescript.plugin.lang.psi.RsTokenTypesSets.KEYWORDS
 import io.runescript.plugin.lang.psi.RsTokenTypesSets.OPERATORS
 import io.runescript.plugin.lang.psi.RsTokenTypesSets.PARENS
+import io.runescript.plugin.lang.psi.RsTokenTypesSets.STRING_TAGS
 
 class RsSyntaxHighlighter(
     private val lexerInfo: RsLexerInfo,
@@ -50,7 +55,12 @@ class RsSyntaxHighlighter(
                 TokenSet.create(STRING_START, STRING_PART, STRING_END),
                 RsSyntaxHighlighterColors.STRING,
             )
-            attributes[STRING_TAG] = RsSyntaxHighlighterColors.STRING_TAG
+            fillMap(attributes, STRING_TAGS, RsSyntaxHighlighterColors.STRING_TAG)
+            attributes[STRING_PARAMETER_VALUE] = RsSyntaxHighlighterColors.TAG_VALUE
+            attributes[STRING_PARAMETER_CONTROL] = RsSyntaxHighlighterColors.TAG_CONTROL
+            attributes[STRING_PARAMETER_NAME] = RsSyntaxHighlighterColors.TAG_PARAMETER
+            attributes[STRING_PARAMETER_REFERENCE] = RsSyntaxHighlighterColors.TAG_PARAMETER
+            attributes[STRING_PARAMETER_FORMAT] = RsSyntaxHighlighterColors.TAG_FORMAT
             attributes[BLOCK_COMMENT] = RsSyntaxHighlighterColors.BLOCK_COMMENT
             attributes[LINE_COMMENT] = RsSyntaxHighlighterColors.LINE_COMMENT
             fillMap(attributes, OPERATORS, RsSyntaxHighlighterColors.OPERATION_SIGN)

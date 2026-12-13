@@ -34,7 +34,7 @@ class RsColorSettingsPage : ColorSettingsPage {
             def_int <RUNESCRIPT_LOCAL_VARIABLE>${'$'}odd_count</RUNESCRIPT_LOCAL_VARIABLE> = 0;
             while (<RUNESCRIPT_LOCAL_VARIABLE>${'$'}index</RUNESCRIPT_LOCAL_VARIABLE> < <RUNESCRIPT_LOCAL_VARIABLE>${'$'}count</RUNESCRIPT_LOCAL_VARIABLE>) {
                 if (<RUNESCRIPT_COMMAND_CALL>testbit</RUNESCRIPT_COMMAND_CALL>(<RUNESCRIPT_LOCAL_VARIABLE>${'$'}array</RUNESCRIPT_LOCAL_VARIABLE>(<RUNESCRIPT_LOCAL_VARIABLE>${'$'}index</RUNESCRIPT_LOCAL_VARIABLE>), 0) = 1) {
-                    <RUNESCRIPT_LOCAL_VARIABLE>${'$'}odd_count</RUNESCRIPT_LOCAL_VARIABLE> = <RUNESCRIPT_COMMAND_CALL>add</RUNESCRIPT_COMMAND_CALL>>(<RUNESCRIPT_LOCAL_VARIABLE>${'$'}odd_count</RUNESCRIPT_LOCAL_VARIABLE>, 1);
+                    <RUNESCRIPT_LOCAL_VARIABLE>${'$'}odd_count</RUNESCRIPT_LOCAL_VARIABLE> = <RUNESCRIPT_COMMAND_CALL>add</RUNESCRIPT_COMMAND_CALL>(<RUNESCRIPT_LOCAL_VARIABLE>${'$'}odd_count</RUNESCRIPT_LOCAL_VARIABLE>, 1);
                 }
                 <RUNESCRIPT_LOCAL_VARIABLE>${'$'}index</RUNESCRIPT_LOCAL_VARIABLE> = calc(<RUNESCRIPT_LOCAL_VARIABLE>${'$'}index</RUNESCRIPT_LOCAL_VARIABLE> + 1);
             }
@@ -50,7 +50,7 @@ class RsColorSettingsPage : ColorSettingsPage {
                 case 2 :
                     cc_setonvartransmit(<RUNESCRIPT_CLIENTSCRIPT_CALL>some_clientscript</RUNESCRIPT_CLIENTSCRIPT_CALL>(123));
                 case default :
-                    <RUNESCRIPT_PROC_CALL>~debug_mes</RUNESCRIPT_PROC_CALL>("Many odd numbers were found (<RUNESCRIPT_COMMAND_CALL>tostring</RUNESCRIPT_COMMAND_CALL>>(<RUNESCRIPT_LOCAL_VARIABLE>${'$'}odd_count</RUNESCRIPT_LOCAL_VARIABLE>)>).");
+                    <RUNESCRIPT_PROC_CALL>~debug_mes</RUNESCRIPT_PROC_CALL>("<int_count=${'$'}odd_count><switch,int_count,<int_count:spacer>,<col=ff0000>Many!</col>,>");
             }
             // Single line comment.
             return(<RUNESCRIPT_LOCAL_VARIABLE>${'$'}odd_count</RUNESCRIPT_LOCAL_VARIABLE>);
@@ -80,6 +80,22 @@ class RsColorSettingsPage : ColorSettingsPage {
                 AttributesDescriptor(
                     RsBundle.message("runescript.color.settings.description.string_tag"),
                     RsSyntaxHighlighterColors.STRING_TAG,
+                ),
+                AttributesDescriptor(
+                    RsBundle.message("runescript.color.settings.description.tag_value"),
+                    RsSyntaxHighlighterColors.TAG_VALUE,
+                ),
+                AttributesDescriptor(
+                    RsBundle.message("runescript.color.settings.description.tag_control"),
+                    RsSyntaxHighlighterColors.TAG_CONTROL,
+                ),
+                AttributesDescriptor(
+                    RsBundle.message("runescript.color.settings.description.tag_parameter"),
+                    RsSyntaxHighlighterColors.TAG_PARAMETER,
+                ),
+                AttributesDescriptor(
+                    RsBundle.message("runescript.color.settings.description.tag_format"),
+                    RsSyntaxHighlighterColors.TAG_FORMAT,
                 ),
                 AttributesDescriptor(
                     RsBundle.message("runescript.color.settings.description.block_comment"),
@@ -170,6 +186,10 @@ class RsColorSettingsPage : ColorSettingsPage {
                 "RUNESCRIPT_TYPE_LITERAL" to RsSyntaxHighlighterColors.TYPE_LITERAL,
                 "RUNESCRIPT_STRING" to RsSyntaxHighlighterColors.STRING,
                 "RUNESCRIPT_STRING_TAG" to RsSyntaxHighlighterColors.STRING_TAG,
+                "RUNESCRIPT_TAG_VALUE" to RsSyntaxHighlighterColors.TAG_VALUE,
+                "RUNESCRIPT_TAG_CONTROL" to RsSyntaxHighlighterColors.TAG_CONTROL,
+                "RUNESCRIPT_TAG_PARAMETER" to RsSyntaxHighlighterColors.TAG_PARAMETER,
+                "RUNESCRIPT_TAG_FORMAT" to RsSyntaxHighlighterColors.TAG_FORMAT,
                 "RUNESCRIPT_BLOCK_COMMENT" to RsSyntaxHighlighterColors.BLOCK_COMMENT,
                 "RUNESCRIPT_LINE_COMMENT" to RsSyntaxHighlighterColors.LINE_COMMENT,
                 "RUNESCRIPT_DOC_COMMENT" to RsSyntaxHighlighterColors.DOC_COMMENT,

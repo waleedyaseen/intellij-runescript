@@ -11,6 +11,10 @@ object RsSyntaxHighlighterColors {
     private const val RUNESCRIPT_TYPE_LITERAL = "RUNESCRIPT_TYPE_LITERAL"
     private const val RUNESCRIPT_STRING = "RUNESCRIPT_STRING"
     private const val RUNESCRIPT_STRING_TAG = "RUNESCRIPT_STRING_TAG"
+    private const val RUNESCRIPT_TAG_VALUE = "RUNESCRIPT_TAG_VALUE"
+    private const val RUNESCRIPT_TAG_CONTROL = "RUNESCRIPT_TAG_CONTROL"
+    private const val RUNESCRIPT_TAG_PARAMETER = "RUNESCRIPT_TAG_PARAMETER"
+    private const val RUNESCRIPT_TAG_FORMAT = "RUNESCRIPT_TAG_FORMAT"
     private const val RUNESCRIPT_BLOCK_COMMENT = "RUNESCRIPT_BLOCK_COMMENT"
     private const val RUNESCRIPT_LINE_COMMENT = "RUNESCRIPT_LINE_COMMENT"
     private const val RUNESCRIPT_OPERATION_SIGN = "RUNESCRIPT_OPERATION_SIGN"
@@ -42,6 +46,11 @@ object RsSyntaxHighlighterColors {
     val TYPE_LITERAL = createTextAttributesKey(RUNESCRIPT_TYPE_LITERAL, DefaultLanguageHighlighterColors.KEYWORD)
     val STRING = createTextAttributesKey(RUNESCRIPT_STRING, DefaultLanguageHighlighterColors.STRING)
     val STRING_TAG = createTextAttributesKey(RUNESCRIPT_STRING_TAG, DefaultLanguageHighlighterColors.MARKUP_ENTITY)
+    val TAG_VALUE = createTextAttributesKey(RUNESCRIPT_TAG_VALUE, DefaultLanguageHighlighterColors.NUMBER)
+    val TAG_CONTROL = createTextAttributesKey(RUNESCRIPT_TAG_CONTROL, DefaultLanguageHighlighterColors.KEYWORD)
+    val TAG_PARAMETER =
+        createTextAttributesKey(RUNESCRIPT_TAG_PARAMETER, DefaultLanguageHighlighterColors.FUNCTION_DECLARATION)
+    val TAG_FORMAT = createTextAttributesKey(RUNESCRIPT_TAG_FORMAT, DefaultLanguageHighlighterColors.METADATA)
     val BLOCK_COMMENT =
         createTextAttributesKey(RUNESCRIPT_BLOCK_COMMENT, DefaultLanguageHighlighterColors.BLOCK_COMMENT)
     val LINE_COMMENT = createTextAttributesKey(RUNESCRIPT_LINE_COMMENT, DefaultLanguageHighlighterColors.LINE_COMMENT)

@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Highlight parameter names, control tags, and formats while keeping display tags intact
 - Recover missing Neptune modules after IntelliJ has restored the saved project model
 - Fall back to the IDE runtime when a saved Neptune JVM is unavailable so linked projects can still load
 - Support Neptune's long array feature in declarations, completion, and array commands
