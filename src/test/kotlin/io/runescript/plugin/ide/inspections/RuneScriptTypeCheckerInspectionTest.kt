@@ -17,6 +17,73 @@ import io.runescript.plugin.lang.psi.RsStringLiteralContent
 import io.runescript.plugin.lang.psi.typechecker.TypeCheckingUtil
 
 class RuneScriptTypeCheckerInspectionTest : RsParserTestCase() {
+    fun testPackedParametersInNestedCondition() {
+        myFixture.addFileToProject("neptune.toml", "")
+        myFixture.addFileToProject(
+            "pack.cs2",
+            """
+            [proc,ps_pack_num](int ${"$"}n)(string)
+            return("<str_num="one"><int_num=${"$"}n>");
+            """.trimIndent(),
+        )
+        myFixture.configureByText(
+            "main.cs2",
+            """
+            [proc,main](int ${"$"}build_max)(boolean, string)
+            return(false, "<~ps_pack_num(${"$"}build_max)>Maximum of <col=ff981f><"<cond,str_num,<str_num>,<int_num:spacer>>"></col>");
+            """.trimIndent(),
+        )
+        myFixture.enableInspections(RuneScriptTypeCheckerInspection())
+        myFixture.checkHighlighting(false, false, false)
+    }
+
+    fun testXpDropsStringHighlightsWithoutParameterFeatureMetadata() {
+        val data = module.neptuneModuleData
+        data.loadState(data.state.copy(parameterizedStrings = false))
+        myFixture.addFileToProject("neptune.toml", "")
+        val file =
+            myFixture.configureByText(
+                "boosts.cs2",
+                """
+                [proc,xpdrops_percentage_tostring](int ${"$"}int0)(string)
+                def_int ${"$"}int1 = 0;
+                if (${"$"}int0 < 0) {
+                    ${"$"}int1 = -1;
+                } else if (${"$"}int0 >= 1000) {
+                    ${"$"}int1 = 1;
+                }
+                return("<int_xpp_sw=${"$"}int1><int_xpp=${"$"}int0><switch,int_xpp_sw,<int_xpp:percent_1_z>,- <col=ff0000>COMPLETE!</col>,>");
+                """.trimIndent(),
+            )
+        myFixture.enableInspections(RuneScriptTypeCheckerInspection())
+        myFixture.checkHighlighting(false, false, false)
+        val offset = file.text.indexOf("int_xpp:percent_1_z")
+        assertEquals("int_xpp", file.findReferenceAt(offset)?.resolve()?.text)
+        val selector = file.text.lastIndexOf("int_xpp_sw")
+        assertEquals("int_xpp_sw", file.findReferenceAt(selector)?.resolve()?.text)
+    }
+
+    fun testStringParameterValuesAreCheckedAgainstTheirPrefixes() {
+        val file =
+            myFixture.configureByText(
+                "main.cs2",
+                """
+                [proc,main](int ${"$"}n, string ${"$"}s)
+                def_string ${"$"}a = "<int0=calc(${"$"}n + 1)><str0=${"$"}s><long0=123><bool0=true>";
+                def_string ${"$"}b = "<int0=${"$"}s><str0=${"$"}n><long0=${"$"}n><bool0=${"$"}missing>";
+                """.trimIndent(),
+            )
+        val script = PsiTreeUtil.findChildOfType(file, RsScript::class.java)!!
+        val messages = TypeCheckingUtil.typeCheck(script.statementList).map { it.message.format(*it.messageArgs.toTypedArray()) }
+        assertSameElements(
+            messages,
+            "Type mismatch: 'string' was given but 'int' was expected.",
+            "Type mismatch: 'int' was given but 'string' was expected.",
+            "Type mismatch: 'int' was given but 'long' was expected.",
+            "'${"$"}missing' cannot be resolved to a local variable.",
+        )
+    }
+
     fun testLongArrayCommandsAndInvalidElementType() {
         val file =
             myFixture.configureByText(

@@ -34,6 +34,7 @@ import io.runescript.plugin.lang.psi.RsJumpExpression
 import io.runescript.plugin.lang.psi.RsLiteralExpression
 import io.runescript.plugin.lang.psi.RsLocalVariableDeclarationStatement
 import io.runescript.plugin.lang.psi.RsLocalVariableExpression
+import io.runescript.plugin.lang.psi.RsLongLiteralExpression
 import io.runescript.plugin.lang.psi.RsNullLiteralExpression
 import io.runescript.plugin.lang.psi.RsParExpression
 import io.runescript.plugin.lang.psi.RsPostfixExpression
@@ -42,6 +43,7 @@ import io.runescript.plugin.lang.psi.RsRelationalValueExpression
 import io.runescript.plugin.lang.psi.RsReturnStatement
 import io.runescript.plugin.lang.psi.RsScopedVariableExpression
 import io.runescript.plugin.lang.psi.RsScript
+import io.runescript.plugin.lang.psi.RsStringInterpolationExpression
 import io.runescript.plugin.lang.psi.RsStringLiteralContent
 import io.runescript.plugin.lang.psi.RsStringLiteralExpression
 import io.runescript.plugin.lang.psi.RsSwitchCase
@@ -51,6 +53,8 @@ import io.runescript.plugin.lang.psi.RsUnaryExpression
 import io.runescript.plugin.lang.psi.RsVisitor
 import io.runescript.plugin.lang.psi.RsWhileStatement
 import io.runescript.plugin.lang.psi.arguments
+import io.runescript.plugin.lang.psi.expectedValueType
+import io.runescript.plugin.lang.psi.isBasicContent
 import io.runescript.plugin.lang.psi.refs.RsDynamicExpressionReference
 import io.runescript.plugin.lang.psi.refs.RsIntegerLiteralReference
 import io.runescript.plugin.lang.psi.refs.RsStringLiteralReference
@@ -922,14 +926,21 @@ class TypeChecking(
     override fun visitIntegerLiteralExpression(integerLiteral: RsIntegerLiteralExpression) {
         val hint = integerLiteral.typeHint
 
-        // this logic is a simplified version from string literals
-        if (hint == null || hint == MetaType.Unit || typeManager.check(hint, PrimitiveType.INT)) {
+        if (hint == PrimitiveType.LONG || hint == PrimitiveType.STRING ||
+            (hint == PrimitiveType.BOOLEAN && (integerLiteral.textMatches("0") || integerLiteral.textMatches("1")))
+        ) {
+            integerLiteral.type = hint
+        } else if (hint == null || hint == MetaType.Unit || typeManager.check(hint, PrimitiveType.INT)) {
             integerLiteral.type = PrimitiveType.INT
         } else if (hint !in LITERAL_TYPES) {
             resolveSymbol(integerLiteral, integerLiteral.text, hint)
         } else {
             integerLiteral.type = PrimitiveType.INT
         }
+    }
+
+    override fun visitLongLiteralExpression(longLiteral: RsLongLiteralExpression) {
+        longLiteral.type = PrimitiveType.LONG
     }
 
     override fun visitCoordLiteralExpression(coordLiteral: RsCoordLiteralExpression) {
@@ -953,7 +964,22 @@ class TypeChecking(
         nullLiteral.type = PrimitiveType.INT
     }
 
+    override fun visitStringInterpolationExpression(part: RsStringInterpolationExpression) {
+        val expected = part.expectedValueType
+        part.type = PrimitiveType.STRING
+        val value = part.expression ?: return
+        value.typeHint = expected
+        value.visit()
+        checkTypeMatch(value, expected, value.type)
+    }
+
     override fun visitStringLiteralExpression(stringLiteral: RsStringLiteralExpression) {
+        val content = stringLiteral.stringLiteralContent
+        if (!content.isBasicContent()) {
+            content.expressionList.visit()
+            stringLiteral.type = PrimitiveType.STRING
+            return
+        }
         val hint = stringLiteral.typeHint
         // These ugly conditions are here to enable special cases.
         // 1) If the hint is a hook
