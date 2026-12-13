@@ -121,6 +121,10 @@ kover {
 }
 
 tasks {
+    runIde {
+        maxHeapSize = providers.gradleProperty("runIdeMaxHeapSize").getOrElse("6g")
+    }
+
     wrapper {
         gradleVersion = providers.gradleProperty("gradleVersion").get()
     }
