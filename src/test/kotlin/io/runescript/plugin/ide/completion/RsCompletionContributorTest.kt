@@ -1483,6 +1483,9 @@ class RsCompletionContributorTest : BasePlatformTestCase() {
                 prefixPostfixExpressions = true,
                 arraysV2 = true,
                 simplifiedTypeCodes = true,
+                longSupport = true,
+                parameterizedStrings = true,
+                longArraySupport = true,
             ),
         )
     }

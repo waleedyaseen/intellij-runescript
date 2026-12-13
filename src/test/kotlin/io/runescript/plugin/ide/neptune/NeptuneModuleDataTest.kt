@@ -27,7 +27,8 @@ class NeptuneModuleDataTest : TestCase() {
                 simplifiedTypeCodes = true,
                 longSupport = true,
                 foldJoinedStringConstants = true,
-                stringTemplates = true,
+                parameterizedStrings = true,
+                longArraySupport = true,
             )
 
         data.loadState(state)
@@ -41,7 +42,8 @@ class NeptuneModuleDataTest : TestCase() {
         assertEquals(state.simplifiedTypeCodes, data.resolvedData.simplifiedTypeCodes)
         assertEquals(state.longSupport, data.resolvedData.longSupport)
         assertEquals(state.foldJoinedStringConstants, data.resolvedData.foldJoinedStringConstants)
-        assertEquals(state.stringTemplates, data.resolvedData.stringTemplates)
+        assertEquals(state.parameterizedStrings, data.resolvedData.parameterizedStrings)
+        assertEquals(state.longArraySupport, data.resolvedData.longArraySupport)
         assertTrue(data.modificationCount > 0)
     }
 

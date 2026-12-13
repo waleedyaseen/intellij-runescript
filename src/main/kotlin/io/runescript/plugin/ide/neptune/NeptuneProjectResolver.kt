@@ -232,7 +232,8 @@ class NeptuneProjectResolver : ExternalSystemProjectResolver<NeptuneExecutionSet
                 simplifiedTypeCodes = features.simplifiedTypeCodes,
                 longSupport = features.longSupport,
                 foldJoinedStringConstants = features.foldJoinedStringConstants,
-                stringTemplates = features.stringTemplates,
+                parameterizedStrings = features.parameterizedStrings,
+                longArraySupport = features.longArraySupport,
             )
     }
 
@@ -252,7 +253,9 @@ class NeptuneProjectResolver : ExternalSystemProjectResolver<NeptuneExecutionSet
         val simplifiedTypeCodes: Boolean = false,
         val longSupport: Boolean = false,
         val foldJoinedStringConstants: Boolean = false,
-        val stringTemplates: Boolean = false,
+        @SerializedName(value = "parameterizedStrings", alternate = ["stringTemplates"])
+        val parameterizedStrings: Boolean = false,
+        val longArraySupport: Boolean = false,
     )
 
     private companion object {

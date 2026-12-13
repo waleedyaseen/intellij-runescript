@@ -41,7 +41,8 @@ class NeptuneProjectResolverTest : TestCase() {
                   "features": {
                     "longSupport": true,
                     "foldJoinedStringConstants": true,
-                    "stringTemplates": true
+                    "parameterizedStrings": true,
+                    "longArraySupport": true
                   }
                 }
                 """.trimIndent(),
@@ -53,10 +54,22 @@ class NeptuneProjectResolverTest : TestCase() {
         assertEquals(listOf("build"), metadata.excludePaths)
         assertTrue(metadata.features.longSupport)
         assertTrue(metadata.features.foldJoinedStringConstants)
-        assertTrue(metadata.features.stringTemplates)
+        assertTrue(metadata.features.parameterizedStrings)
+        assertTrue(metadata.features.longArraySupport)
         assertTrue(metadata.toPersistentData().longSupport)
         assertTrue(metadata.toPersistentData().foldJoinedStringConstants)
-        assertTrue(metadata.toPersistentData().stringTemplates)
+        assertTrue(metadata.toPersistentData().parameterizedStrings)
+        assertTrue(metadata.toPersistentData().longArraySupport)
+    }
+
+    fun testLegacyStringTemplateMetadata() {
+        val metadata =
+            NeptuneProjectResolver().parseNeptuneProjectMetadata(
+                """{"name":"legacy","sourcePaths":[],"symbolPaths":[],"features":{"stringTemplates":true}}""",
+            )
+
+        assertTrue(metadata.toPersistentData().parameterizedStrings)
+        assertFalse(metadata.toPersistentData().longArraySupport)
     }
 
     fun testRejectsInvalidProjectMetadata() {

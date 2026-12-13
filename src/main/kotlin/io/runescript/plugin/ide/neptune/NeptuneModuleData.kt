@@ -10,6 +10,7 @@ import com.intellij.openapi.module.ModuleUtil
 import com.intellij.openapi.util.ModificationTracker
 import com.intellij.openapi.util.SimpleModificationTracker
 import com.intellij.psi.PsiElement
+import com.intellij.util.xmlb.annotations.OptionTag
 import io.runescript.plugin.lang.psi.typechecker.command.DynamicCommandHandler
 import io.runescript.plugin.lang.psi.typechecker.command.impl.CcCreateCommandHandler
 import io.runescript.plugin.lang.psi.typechecker.command.impl.CcFindParamCommandHandler
@@ -67,7 +68,8 @@ data class NeptuneResolvedData(
     val simplifiedTypeCodes: Boolean = true,
     val longSupport: Boolean = true,
     val foldJoinedStringConstants: Boolean = true,
-    val stringTemplates: Boolean = true,
+    val parameterizedStrings: Boolean = true,
+    val longArraySupport: Boolean = true,
 ) {
     /**
      * The [TypeManager] for the compiler that is used for registering and looking up types.
@@ -397,7 +399,10 @@ class NeptuneModuleData :
         var simplifiedTypeCodes: Boolean = false,
         var longSupport: Boolean = false,
         var foldJoinedStringConstants: Boolean = false,
-        var stringTemplates: Boolean = false,
+        // Preserve the option stored by earlier plugin versions.
+        @OptionTag("stringTemplates")
+        var parameterizedStrings: Boolean = false,
+        var longArraySupport: Boolean = false,
     )
 
     val sourcePaths: List<String>
@@ -418,8 +423,10 @@ class NeptuneModuleData :
         get() = state.longSupport
     val foldJoinedStringConstants: Boolean
         get() = state.foldJoinedStringConstants
-    val stringTemplates: Boolean
-        get() = state.stringTemplates
+    val parameterizedStrings: Boolean
+        get() = state.parameterizedStrings
+    val longArraySupport: Boolean
+        get() = state.longArraySupport
 
     var resolvedData = NeptuneResolvedData()
         private set
@@ -445,7 +452,8 @@ class NeptuneModuleData :
             it.simplifiedTypeCodes = importData.simplifiedTypeCodes
             it.longSupport = importData.longSupport
             it.foldJoinedStringConstants = importData.foldJoinedStringConstants
-            it.stringTemplates = importData.stringTemplates
+            it.parameterizedStrings = importData.parameterizedStrings
+            it.longArraySupport = importData.longArraySupport
             it
         }
         resolvedData = state.toResolvedData()
@@ -463,7 +471,8 @@ class NeptuneModuleData :
             simplifiedTypeCodes = simplifiedTypeCodes,
             longSupport = longSupport,
             foldJoinedStringConstants = foldJoinedStringConstants,
-            stringTemplates = stringTemplates,
+            parameterizedStrings = parameterizedStrings,
+            longArraySupport = longArraySupport,
         )
 }
 

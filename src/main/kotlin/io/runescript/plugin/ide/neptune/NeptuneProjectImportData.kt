@@ -13,7 +13,8 @@ class NeptuneProjectImportData(
     val simplifiedTypeCodes: Boolean,
     val longSupport: Boolean,
     val foldJoinedStringConstants: Boolean = false,
-    val stringTemplates: Boolean = false,
+    val parameterizedStrings: Boolean = false,
+    val longArraySupport: Boolean = false,
 ) : AbstractExternalEntityData(Neptune.SYSTEM_ID) {
     constructor(
         name: String,
