@@ -8,9 +8,40 @@ import com.intellij.psi.util.CachedValuesManager
 import io.runescript.plugin.ide.neptune.neptuneModuleData
 import io.runescript.plugin.ide.neptune.typeManager
 import io.runescript.plugin.lang.psi.typechecker.type.MetaType
+import io.runescript.plugin.lang.psi.typechecker.type.PrimitiveType
 
 private val IS_HOOK_EXPRESSION_CACHE_KEY =
     Key.create<CachedValue<Boolean>>("io.runescript.plugin.isHookExpression")
+
+internal val stringParameterTypes =
+    mapOf(
+        "int" to PrimitiveType.INT,
+        "long" to PrimitiveType.LONG,
+        "str" to PrimitiveType.STRING,
+        "bool" to PrimitiveType.BOOLEAN,
+    )
+
+private val stringParameterIdentifier = Regex("[a-zA-Z0-9_]+")
+
+internal fun stringParameterPrefix(name: String): String? = stringParameterTypes.keys.firstOrNull { name.startsWith(it) }
+
+internal fun isValidStringParameterRename(
+    oldName: String,
+    newName: String,
+): Boolean {
+    val prefix = stringParameterPrefix(oldName) ?: return false
+    // <str> is the strikethrough tag.
+    return newName.startsWith(prefix) && newName != "str" && stringParameterIdentifier.matches(newName)
+}
+
+internal val RsStringInterpolationExpression.parameterName: String?
+    get() = stringParameterDeclaration?.name
+
+internal val RsStringInterpolationExpression.expectedValueType: PrimitiveType
+    get() {
+        val name = parameterName ?: return PrimitiveType.STRING
+        return stringParameterTypes[stringParameterPrefix(name)] ?: PrimitiveType.STRING
+    }
 
 fun RsStringLiteralContent.isBasicContent(): Boolean {
     val first = node.firstChildNode ?: return true

@@ -31,6 +31,17 @@ import io.runescript.plugin.lang.psi.RsElementTypes.RPAREN
 import io.runescript.plugin.lang.psi.RsElementTypes.SLASH
 import io.runescript.plugin.lang.psi.RsElementTypes.STAR
 import io.runescript.plugin.lang.psi.RsElementTypes.STRING_END
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_INTERPOLATION_END
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_INTERPOLATION_START
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PARAMETER_ASSIGN_START
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PARAMETER_CONTROL
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PARAMETER_EQUAL
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PARAMETER_FORMAT
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PARAMETER_NAME
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PARAMETER_REFERENCE
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PARAMETER_TAG_END
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PARAMETER_TAG_START
+import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PARAMETER_VALUE
 import io.runescript.plugin.lang.psi.RsElementTypes.STRING_PART
 import io.runescript.plugin.lang.psi.RsElementTypes.STRING_START
 import io.runescript.plugin.lang.psi.RsElementTypes.STRING_TAG
@@ -96,5 +107,20 @@ object RsTokenTypesSets {
             DOC_COMMENT,
         )
 
-    val STRING_ELEMENTS = TokenSet.create(CHAR, STRING_START, STRING_PART, STRING_TAG, STRING_END)
+    val STRING_TAGS =
+        TokenSet.create(
+            STRING_TAG,
+            STRING_PARAMETER_REFERENCE,
+            STRING_PARAMETER_ASSIGN_START,
+            STRING_PARAMETER_CONTROL,
+            STRING_PARAMETER_EQUAL,
+            STRING_PARAMETER_FORMAT,
+            STRING_PARAMETER_NAME,
+            STRING_PARAMETER_VALUE,
+            STRING_PARAMETER_TAG_START,
+            STRING_PARAMETER_TAG_END,
+            STRING_INTERPOLATION_START,
+            STRING_INTERPOLATION_END,
+        )
+    val STRING_ELEMENTS = TokenSet.orSet(STRING_TAGS, TokenSet.create(CHAR, STRING_START, STRING_PART, STRING_END))
 }

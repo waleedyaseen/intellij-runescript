@@ -28,21 +28,39 @@ public class RsStringInterpolationExpressionImpl extends RsExpressionImpl implem
   }
 
   @Override
-  @NotNull
+  @Nullable
   public RsExpression getExpression() {
-    return notNullChild(PsiTreeUtil.getChildOfType(this, RsExpression.class));
+    return PsiTreeUtil.getChildOfType(this, RsExpression.class);
   }
 
   @Override
-  @NotNull
+  @Nullable
+  public RsStringParameterDeclaration getStringParameterDeclaration() {
+    return PsiTreeUtil.getChildOfType(this, RsStringParameterDeclaration.class);
+  }
+
+  @Override
+  @Nullable
   public PsiElement getStringInterpolationEnd() {
-    return notNullChild(findChildByType(STRING_INTERPOLATION_END));
+    return findChildByType(STRING_INTERPOLATION_END);
   }
 
   @Override
-  @NotNull
+  @Nullable
   public PsiElement getStringInterpolationStart() {
-    return notNullChild(findChildByType(STRING_INTERPOLATION_START));
+    return findChildByType(STRING_INTERPOLATION_START);
+  }
+
+  @Override
+  @Nullable
+  public PsiElement getStringParameterAssignStart() {
+    return findChildByType(STRING_PARAMETER_ASSIGN_START);
+  }
+
+  @Override
+  @Nullable
+  public PsiElement getStringParameterEqual() {
+    return findChildByType(STRING_PARAMETER_EQUAL);
   }
 
 }

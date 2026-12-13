@@ -7,13 +7,22 @@ import com.intellij.psi.PsiElement;
 
 public interface RsStringInterpolationExpression extends RsExpression {
 
-  @NotNull
+  @Nullable
   RsExpression getExpression();
 
-  @NotNull
+  @Nullable
+  RsStringParameterDeclaration getStringParameterDeclaration();
+
+  @Nullable
   PsiElement getStringInterpolationEnd();
 
-  @NotNull
+  @Nullable
   PsiElement getStringInterpolationStart();
+
+  @Nullable
+  PsiElement getStringParameterAssignStart();
+
+  @Nullable
+  PsiElement getStringParameterEqual();
 
 }

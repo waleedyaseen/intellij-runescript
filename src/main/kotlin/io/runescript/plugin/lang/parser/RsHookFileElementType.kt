@@ -4,7 +4,7 @@ import com.intellij.lang.ASTNode
 import com.intellij.lang.PsiBuilderFactory
 import com.intellij.psi.PsiElement
 import com.intellij.psi.tree.IFileElementType
-import io.runescript.plugin.ide.neptune.typeManager
+import io.runescript.plugin.ide.neptune.neptuneResolvedData
 import io.runescript.plugin.lang.RuneScriptHook
 import io.runescript.plugin.lang.lexer.RsLexerAdapter
 import io.runescript.plugin.lang.lexer.RsLexerInfo
@@ -21,7 +21,7 @@ object RsHookFileElementType : IFileElementType("RuneScript hook fragment", Rune
                 .createBuilder(
                     psi.project,
                     chameleon,
-                    RsLexerAdapter(RsLexerInfo(psi.typeManager)),
+                    RsLexerAdapter(RsLexerInfo(psi.neptuneResolvedData)),
                     getLanguageForParser(psi),
                     chameleon.chars,
                 )

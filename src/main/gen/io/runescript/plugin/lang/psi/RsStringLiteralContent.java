@@ -9,6 +9,9 @@ import com.intellij.psi.PsiLanguageInjectionHost;
 public interface RsStringLiteralContent extends PsiLanguageInjectionHost {
 
   @NotNull
-  List<RsStringInterpolationExpression> getStringInterpolationExpressionList();
+  List<RsExpression> getExpressionList();
+
+  @NotNull
+  List<RsStringParameterRead> getStringParameterReadList();
 
 }

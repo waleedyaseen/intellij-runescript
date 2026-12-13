@@ -347,7 +347,7 @@ class TypeChecking(
 //            val sub = expression.subExpression
 //            sub == null || isConstantExpression(sub) TODO(Walied):
                 val stringContent = expression.stringLiteralContent
-                expression.type !is MetaType.Hook && stringContent.stringInterpolationExpressionList.isEmpty()
+                expression.type !is MetaType.Hook && stringContent.expressionList.isEmpty()
             }
 
             is RsLiteralExpression -> {

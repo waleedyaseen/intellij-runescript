@@ -348,12 +348,12 @@ class RsControlFlowBuilder : ControlFlowBuilder() {
         }
 
         override fun visitStringLiteralContent(o: RsStringLiteralContent) {
-            o.stringInterpolationExpressionList.forEach { it.accept(this) }
+            o.expressionList.forEach { it.accept(this) }
             addInstruction(o)
         }
 
         override fun visitStringInterpolationExpression(o: RsStringInterpolationExpression) {
-            o.expression.accept(this)
+            o.expression?.accept(this)
         }
 
         override fun visitNullLiteralExpression(o: RsNullLiteralExpression) {

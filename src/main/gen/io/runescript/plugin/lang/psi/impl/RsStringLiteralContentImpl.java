@@ -29,8 +29,14 @@ public class RsStringLiteralContentImpl extends  RsStringLiteralContentMixin imp
 
   @Override
   @NotNull
-  public List<RsStringInterpolationExpression> getStringInterpolationExpressionList() {
-    return PsiTreeUtil.getChildrenOfTypeAsList(this, RsStringInterpolationExpression.class);
+  public List<RsExpression> getExpressionList() {
+    return PsiTreeUtil.getChildrenOfTypeAsList(this, RsExpression.class);
+  }
+
+  @Override
+  @NotNull
+  public List<RsStringParameterRead> getStringParameterReadList() {
+    return PsiTreeUtil.getChildrenOfTypeAsList(this, RsStringParameterRead.class);
   }
 
 }

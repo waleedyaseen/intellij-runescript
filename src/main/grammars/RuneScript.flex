@@ -7,8 +7,6 @@ import io.runescript.plugin.lang.psi.RsTokenTypes;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntStack;
 
-import java.util.List;
-
 import static io.runescript.plugin.lang.psi.RsTokenTypes.*;
 import static io.runescript.plugin.lang.psi.RsElementTypes.*;
 %%
@@ -55,18 +53,15 @@ CHAR = \'(\\[\\\']|[^\'\\\r\n])\'
 INCREMENT = "++"
 DECREMENT = "--"
 
-COLOR_TAG = "<"(shad|col|str|u)"="([^<>]+)">"
-OTHER_TAG = "<"(str|u|br|lt|gt|at|n|shy|nbh)">"
-IMG_TAG = "<img="([0-9]+)">"
-CLOSE_TAG = "</"(shad|col|str|u)">"
-INCOMPLETE_TAG = "<"(shad|col|str|u|img)"="
-P_TAG = "<p,"([^<>]+)">"
-TEMPLATE_VARIABLE_HEAD = (int|long|str|bool)
-TEMPLATE_START = "<"(switch","|cond","[^,\"\r\n]*","|text_pronoun"(")
-TEMPLATE_VARIABLE = "<"{TEMPLATE_VARIABLE_HEAD}[^<>()=,\"\r\n]*">"
-TEMPLATE_ASSIGN_START = "<"{TEMPLATE_VARIABLE_HEAD}[^<>()=,\"\r\n]*"="
+TAG_NAME = (br|col|str|shad|u|img|gt|lt|at|n|shy|nbh)
+DISPLAY_TAG = "<"{TAG_NAME}("="[^<>\r\n]+)?">"|"</"{TAG_NAME}">"|"<p,"[^<>\r\n]+">"
+INCOMPLETE_TAG = "<"{TAG_NAME}"="
+PARAMETER_PREFIX = (int|long|str|bool)
+PARAMETER_TAG_START = "<"(switch","([a-zA-Z0-9_]+",")?|cond","[^,\"\r\n]*","|text_pronoun"(")
+PARAMETER_REFERENCE = "<"{PARAMETER_PREFIX}[^<>(=,\"\r\n]*">"
+PARAMETER_ASSIGN_START = "<"{PARAMETER_PREFIX}[^<>()=,\"\r\n]*"="
 
-%x STRING, STRING_INTERPOLATION, STRING_TEMPLATE, STRING_TEMPLATE_VALUE, BLOCK_COMMENT, DOC_COMMENT
+%x STRING, LEGACY_STRING, STRING_INTERPOLATION, PARAMETER_TAG, BLOCK_COMMENT, DOC_COMMENT
 
 %%
 
@@ -81,8 +76,10 @@ TEMPLATE_ASSIGN_START = "<"{TEMPLATE_VARIABLE_HEAD}[^<>()=,\"\r\n]*"="
     popState();
     return state == DOC_COMMENT ? RsTokenTypes.DOC_COMMENT : RsTokenTypes.BLOCK_COMMENT;
 }
-[\s\S] { }
+[\s\S] { /* Consume the comment body. */ }
 }
+
+<YYINITIAL> ">=" { return GTE; }
 
 <YYINITIAL,STRING_INTERPOLATION> {
 
@@ -103,7 +100,7 @@ TEMPLATE_ASSIGN_START = "<"{TEMPLATE_VARIABLE_HEAD}[^<>()=,\"\r\n]*"="
 "default" { return DEFAULT; }
 "calc" { return CALC; }
 "return" { return RETURN; }
-\" { pushState(STRING); return STRING_START; }
+\" { pushState(lexerInfo.getParameterizedStrings() ? STRING : LEGACY_STRING); return STRING_START; }
 
 {COORDGRID} { return COORDGRID; }
 {LONG} { return LONG; }
@@ -123,7 +120,6 @@ TEMPLATE_ASSIGN_START = "<"{TEMPLATE_VARIABLE_HEAD}[^<>()=,\"\r\n]*"="
         return GT;
     }
 }
-">=" { return GTE; }
 "<=" { return LTE; }
 "!" { return EXCEL;}
 "+" { return PLUS; }
@@ -167,29 +163,30 @@ TEMPLATE_ASSIGN_START = "<"{TEMPLATE_VARIABLE_HEAD}[^<>()=,\"\r\n]*"="
 [\ \t\r\n] { return TokenType.WHITE_SPACE; }
 [^] { return TokenType.BAD_CHARACTER; }
 }
-<STRING> {
+// A bare <str_name> can be an ordinary expression in older projects. An explicit
+// assignment or parameter tag disambiguates subsequent references in this literal.
+<STRING, LEGACY_STRING> {
 {STRING_ESCAPE_SEQUENCE} { return STRING_PART; }
 \" { popState(); return STRING_END; }
-{TEMPLATE_START} { pushState(STRING_TEMPLATE); return STRING_PART; }
-{TEMPLATE_VARIABLE} { return STRING_PART; }
-{TEMPLATE_ASSIGN_START} { pushState(STRING_TEMPLATE_VALUE); return STRING_PART; }
-({OTHER_TAG}|{CLOSE_TAG}|{COLOR_TAG}|{IMG_TAG}|{P_TAG}) { return STRING_TAG; }
+{DISPLAY_TAG} { return STRING_TAG; }
+}
+<STRING> {PARAMETER_REFERENCE} { return STRING_PARAMETER_REFERENCE; }
+<STRING, LEGACY_STRING> {
 {INCOMPLETE_TAG} { return STRING_PART; }
+{PARAMETER_TAG_START} { yybegin(STRING); pushState(PARAMETER_TAG); return STRING_PARAMETER_TAG_START; }
+{PARAMETER_ASSIGN_START} { yybegin(STRING); pushState(STRING_INTERPOLATION); return STRING_PARAMETER_ASSIGN_START; }
 "<" { pushState(STRING_INTERPOLATION); return STRING_INTERPOLATION_START; }
 {STRING_PART} { return STRING_PART; }
 [^] { return TokenType.BAD_CHARACTER; }
 }
-<STRING_TEMPLATE> {
-\\[<>] { return STRING_PART; }
-"<" { pushState(STRING_TEMPLATE); return STRING_PART; }
-">" { popState(); return STRING_PART; }
-[^<>\r\n]+ { return STRING_PART; }
-[^] { return TokenType.BAD_CHARACTER; }
-}
-<STRING_TEMPLATE_VALUE> {
-({OTHER_TAG}|{CLOSE_TAG}|{COLOR_TAG}|{IMG_TAG}|{P_TAG}) { return STRING_PART; }
-"<" { pushState(STRING_INTERPOLATION); return STRING_INTERPOLATION_START; }
-">" { popState(); return STRING_PART; }
-[^<>\r\n]+ { return STRING_PART; }
+<PARAMETER_TAG> {
+{DISPLAY_TAG} { return STRING_TAG; }
+{PARAMETER_REFERENCE} { return STRING_PARAMETER_REFERENCE; }
+{PARAMETER_TAG_START} { pushState(PARAMETER_TAG); return STRING_PARAMETER_TAG_START; }
+"<" { pushState(PARAMETER_TAG); return STRING_PARAMETER_TAG_START; }
+">" { popState(); return STRING_PARAMETER_TAG_END; }
+"," { return STRING_TAG; }
+")" / ">" { return STRING_TAG; }
+(\\[<>,\\]|[^<>,)\\\r\n])+|\\|")" { return STRING_PART; }
 [^] { return TokenType.BAD_CHARACTER; }
 }

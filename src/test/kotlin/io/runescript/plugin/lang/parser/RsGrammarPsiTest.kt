@@ -370,13 +370,13 @@ class RsGrammarPsiTest : RsParserTestCase() {
         assertSize(1, children<RsStringInterpolationExpression>(file))
     }
 
-    fun testNeptuneStringTemplatesParse() {
+    fun testNeptuneParameterizedStringsParse() {
         val file =
             parse(
                 """
                 [proc,main]
                 {
-                    def_string ${"$"}message = "<str0><cond,int_5>5,high,low><switch,pronoun,\"<str_he>\",\"<str_she>\",\"\"><str_value=<calc(1 + 2)>>";
+                    def_string ${"$"}message = "<str0><cond,int_5>5,high,low><switch,pronoun,\"<str_he>\",\"<str_she>\",\"\"><int_value=calc(1 + 2)>";
                 }
                 """,
             )
@@ -384,6 +384,42 @@ class RsGrammarPsiTest : RsParserTestCase() {
         assertNoPsiErrors()
         assertSize(1, children<RsStringLiteralExpression>(file))
         assertSize(1, children<RsStringInterpolationExpression>(file))
+    }
+
+    fun testParameterExpressionsAndNestedVerbatimTags() {
+        val file =
+            parse(
+                """
+                [proc,main](int ${"$"}v, string ${"$"}name)
+                def_string ${"$"}a = "<int0=${"$"}v>=<long_x:spacer)><str0="hello <${"$"}name>"><str0>";
+                def_string ${"$"}b = "<switch,int0,a\,b,c\>d,\"q\",<str0>><text_pronoun(<col=1>sir</col>,madam,"")>";
+                def_string ${"$"}c = "<struct_param(1, 2)><str_something()><${"$"}name>= text";
+                if (${"$"}v >= 1) return;
+                """,
+            )
+        assertNoPsiErrors()
+        val parts = children<RsStringInterpolationExpression>(file)
+        assertEquals(listOf("int0", "str0"), parts.mapNotNull { it.stringParameterDeclaration?.name })
+        assertSize(2, children<RsCommandExpression>(file))
+        assertEquals("${"$"}v", parts.first().expression?.text)
+        val value = parts.first().expression!!
+        assertNotNull(value.reference?.resolve())
+    }
+
+    fun testParameterReadNavigatesToNearestAssignmentInSameString() {
+        val file =
+            parse(
+                """
+                [proc,main]
+                def_string ${"$"}s = "<int0=1><int0=2><switch,int0,<int0:spacer>,none><int_external>";
+                def_string ${"$"}other = "<int0>";
+                """,
+            )
+        assertNoPsiErrors()
+        val offset = file.text.indexOf("int0:spacer")
+        val declaration = file.findReferenceAt(offset)?.resolve()
+        assertEquals("<int0=2>", declaration?.parent?.text)
+        assertNull(file.findReferenceAt(file.text.lastIndexOf("int0"))?.resolve())
     }
 
     fun testCharacterJumpAndAdvancedNamesParse() {

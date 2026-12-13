@@ -7,7 +7,7 @@ import com.intellij.psi.stubs.StubElement
 import com.intellij.psi.stubs.StubInputStream
 import com.intellij.psi.stubs.StubOutputStream
 import com.intellij.psi.tree.IStubFileElementType
-import io.runescript.plugin.ide.neptune.typeManager
+import io.runescript.plugin.ide.neptune.neptuneResolvedData
 import io.runescript.plugin.lang.RuneScript
 import io.runescript.plugin.lang.lexer.RsLexerAdapter
 import io.runescript.plugin.lang.lexer.RsLexerInfo
@@ -21,13 +21,13 @@ object RsFileStubType : IStubFileElementType<RsFileStub>(RuneScript) {
     ): ASTNode? {
         val project = psi.project
         val languageForParser = getLanguageForParser(psi)
-        val lexer = RsLexerAdapter(RsLexerInfo(psi.typeManager))
+        val lexer = RsLexerAdapter(RsLexerInfo(psi.neptuneResolvedData))
         val builder =
             PsiBuilderFactory.getInstance().createBuilder(project, chameleon, lexer, languageForParser, chameleon.chars)
         return RsParser().parse(this, builder).firstChildNode
     }
 
-    override fun getStubVersion() = 6
+    override fun getStubVersion() = 9
 
     override fun serialize(
         stub: RsFileStub,

@@ -21,7 +21,6 @@ class RsSyntaxHighlighterFactory : SyntaxHighlighterFactory() {
             } else {
                 null
             }
-        val types = (resolvedData ?: DEFAULT_RESOLVED_DATA).types
-        return RsSyntaxHighlighter(RsLexerInfo(types))
+        return RsSyntaxHighlighter(RsLexerInfo(resolvedData ?: DEFAULT_RESOLVED_DATA))
     }
 }

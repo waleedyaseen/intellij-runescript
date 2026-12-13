@@ -300,12 +300,27 @@ StringLiteralExpression ::= STRING_START StringLiteralContent STRING_END {
     mixin=" io.runescript.plugin.lang.psi.mixin.RsStringLiteralExpressionMixin"
     implements="io.runescript.plugin.lang.psi.RsNamedElement"
 }
-StringLiteralContent ::= (STRING_PART | STRING_TAG | StringInterpolationExpression)* {
+StringLiteralContent ::= (StringPart | StringInterpolationExpression)* {
     mixin=" io.runescript.plugin.lang.psi.mixin.RsStringLiteralContentMixin"
     implements="com.intellij.psi.PsiLanguageInjectionHost"
 }
 
-StringInterpolationExpression ::= STRING_INTERPOLATION_START Expression STRING_INTERPOLATION_END
+private StringPart ::= STRING_PART | STRING_TAG | STRING_PARAMETER_FORMAT | StringParameterRead | StringParameterTag
+
+private StringParameterTag ::= STRING_PARAMETER_TAG_START (STRING_PARAMETER_CONTROL | STRING_PARAMETER_VALUE | StringPart)* STRING_PARAMETER_TAG_END {
+    pin=1
+}
+
+StringInterpolationExpression ::= (STRING_INTERPOLATION_START | STRING_PARAMETER_ASSIGN_START StringParameterDeclaration STRING_PARAMETER_EQUAL) Expression STRING_INTERPOLATION_END {
+    pin=1
+}
+StringParameterDeclaration ::= STRING_PARAMETER_NAME {
+    implements="io.runescript.plugin.lang.psi.RsNamedElement"
+    mixin="io.runescript.plugin.lang.psi.mixin.RsStringParameterDeclarationMixin"
+}
+StringParameterRead ::= STRING_PARAMETER_REFERENCE {
+    mixin="io.runescript.plugin.lang.psi.mixin.RsStringParameterReadMixin"
+}
 CommandExpression ::= NameLiteral (ArgumentList | (STAR ArgumentList ArgumentList)) {
     implements="com.intellij.psi.NavigatablePsiElement"
     mixin=" io.runescript.plugin.lang.psi.mixin.RsCommandExpressionMixin"

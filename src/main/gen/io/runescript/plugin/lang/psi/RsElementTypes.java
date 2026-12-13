@@ -56,6 +56,8 @@ public interface RsElementTypes {
   IElementType STRING_INTERPOLATION_EXPRESSION = new RsElementType("STRING_INTERPOLATION_EXPRESSION");
   IElementType STRING_LITERAL_CONTENT = new RsElementType("STRING_LITERAL_CONTENT");
   IElementType STRING_LITERAL_EXPRESSION = new RsElementType("STRING_LITERAL_EXPRESSION");
+  IElementType STRING_PARAMETER_DECLARATION = new RsElementType("STRING_PARAMETER_DECLARATION");
+  IElementType STRING_PARAMETER_READ = new RsElementType("STRING_PARAMETER_READ");
   IElementType SWITCH_CASE = new RsElementType("SWITCH_CASE");
   IElementType SWITCH_CASE_DEFAULT_EXPRESSION = new RsElementType("SWITCH_CASE_DEFAULT_EXPRESSION");
   IElementType SWITCH_STATEMENT = new RsElementType("SWITCH_STATEMENT");
@@ -105,6 +107,15 @@ public interface RsElementTypes {
   IElementType STRING_END = new RsElementType("STRING_END");
   IElementType STRING_INTERPOLATION_END = new RsElementType("STRING_INTERPOLATION_END");
   IElementType STRING_INTERPOLATION_START = new RsElementType("STRING_INTERPOLATION_START");
+  IElementType STRING_PARAMETER_ASSIGN_START = new RsElementType("STRING_PARAMETER_ASSIGN_START");
+  IElementType STRING_PARAMETER_CONTROL = new RsElementType("STRING_PARAMETER_CONTROL");
+  IElementType STRING_PARAMETER_EQUAL = new RsElementType("STRING_PARAMETER_EQUAL");
+  IElementType STRING_PARAMETER_FORMAT = new RsElementType("STRING_PARAMETER_FORMAT");
+  IElementType STRING_PARAMETER_NAME = new RsElementType("STRING_PARAMETER_NAME");
+  IElementType STRING_PARAMETER_REFERENCE = new RsElementType("STRING_PARAMETER_REFERENCE");
+  IElementType STRING_PARAMETER_TAG_END = new RsElementType("STRING_PARAMETER_TAG_END");
+  IElementType STRING_PARAMETER_TAG_START = new RsElementType("STRING_PARAMETER_TAG_START");
+  IElementType STRING_PARAMETER_VALUE = new RsElementType("STRING_PARAMETER_VALUE");
   IElementType STRING_PART = new RsElementType("STRING_PART");
   IElementType STRING_START = new RsElementType("STRING_START");
   IElementType STRING_TAG = new RsElementType("STRING_TAG");
@@ -251,6 +262,12 @@ public interface RsElementTypes {
       }
       else if (type == STRING_LITERAL_EXPRESSION) {
         return new RsStringLiteralExpressionImpl(node);
+      }
+      else if (type == STRING_PARAMETER_DECLARATION) {
+        return new RsStringParameterDeclarationImpl(node);
+      }
+      else if (type == STRING_PARAMETER_READ) {
+        return new RsStringParameterReadImpl(node);
       }
       else if (type == SWITCH_CASE) {
         return new RsSwitchCaseImpl(node);

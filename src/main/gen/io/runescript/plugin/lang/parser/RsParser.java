@@ -1424,21 +1424,45 @@ public class RsParser implements PsiParser, LightPsiParser {
   }
 
   /* ********************************************************** */
-  // STRING_INTERPOLATION_START Expression STRING_INTERPOLATION_END
+  // (STRING_INTERPOLATION_START | STRING_PARAMETER_ASSIGN_START StringParameterDeclaration STRING_PARAMETER_EQUAL) Expression STRING_INTERPOLATION_END
   public static boolean StringInterpolationExpression(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "StringInterpolationExpression")) return false;
-    if (!nextTokenIs(b, "<Expression>", STRING_INTERPOLATION_START)) return false;
+    if (!nextTokenIs(b, "<Expression>", STRING_INTERPOLATION_START, STRING_PARAMETER_ASSIGN_START)) return false;
+    boolean r, p;
+    Marker m = enter_section_(b, l, _COLLAPSE_, STRING_INTERPOLATION_EXPRESSION, "<Expression>");
+    r = StringInterpolationExpression_0(b, l + 1);
+    p = r; // pin = 1
+    r = r && report_error_(b, Expression(b, l + 1));
+    r = p && consumeToken(b, STRING_INTERPOLATION_END) && r;
+    exit_section_(b, l, m, r, p, null);
+    return r || p;
+  }
+
+  // STRING_INTERPOLATION_START | STRING_PARAMETER_ASSIGN_START StringParameterDeclaration STRING_PARAMETER_EQUAL
+  private static boolean StringInterpolationExpression_0(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "StringInterpolationExpression_0")) return false;
     boolean r;
-    Marker m = enter_section_(b, l, _NONE_, STRING_INTERPOLATION_EXPRESSION, "<Expression>");
+    Marker m = enter_section_(b);
     r = consumeToken(b, STRING_INTERPOLATION_START);
-    r = r && Expression(b, l + 1);
-    r = r && consumeToken(b, STRING_INTERPOLATION_END);
-    exit_section_(b, l, m, r, false, null);
+    if (!r) r = StringInterpolationExpression_0_1(b, l + 1);
+    exit_section_(b, m, null, r);
+    return r;
+  }
+
+  // STRING_PARAMETER_ASSIGN_START StringParameterDeclaration STRING_PARAMETER_EQUAL
+  private static boolean StringInterpolationExpression_0_1(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "StringInterpolationExpression_0_1")) return false;
+    boolean r;
+    Marker m = enter_section_(b);
+    r = consumeToken(b, STRING_PARAMETER_ASSIGN_START);
+    r = r && StringParameterDeclaration(b, l + 1);
+    r = r && consumeToken(b, STRING_PARAMETER_EQUAL);
+    exit_section_(b, m, null, r);
     return r;
   }
 
   /* ********************************************************** */
-  // (STRING_PART | STRING_TAG | StringInterpolationExpression)*
+  // (StringPart | StringInterpolationExpression)*
   public static boolean StringLiteralContent(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "StringLiteralContent")) return false;
     Marker m = enter_section_(b, l, _NONE_, STRING_LITERAL_CONTENT, "<string literal content>");
@@ -1451,12 +1475,11 @@ public class RsParser implements PsiParser, LightPsiParser {
     return true;
   }
 
-  // STRING_PART | STRING_TAG | StringInterpolationExpression
+  // StringPart | StringInterpolationExpression
   private static boolean StringLiteralContent_0(PsiBuilder b, int l) {
     if (!recursion_guard_(b, l, "StringLiteralContent_0")) return false;
     boolean r;
-    r = consumeToken(b, STRING_PART);
-    if (!r) r = consumeToken(b, STRING_TAG);
+    r = StringPart(b, l + 1);
     if (!r) r = StringInterpolationExpression(b, l + 1);
     return r;
   }
@@ -1472,6 +1495,79 @@ public class RsParser implements PsiParser, LightPsiParser {
     r = r && StringLiteralContent(b, l + 1);
     r = r && consumeToken(b, STRING_END);
     exit_section_(b, l, m, r, false, null);
+    return r;
+  }
+
+  /* ********************************************************** */
+  // STRING_PARAMETER_NAME
+  public static boolean StringParameterDeclaration(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "StringParameterDeclaration")) return false;
+    if (!nextTokenIs(b, STRING_PARAMETER_NAME)) return false;
+    boolean r;
+    Marker m = enter_section_(b);
+    r = consumeToken(b, STRING_PARAMETER_NAME);
+    exit_section_(b, m, STRING_PARAMETER_DECLARATION, r);
+    return r;
+  }
+
+  /* ********************************************************** */
+  // STRING_PARAMETER_REFERENCE
+  public static boolean StringParameterRead(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "StringParameterRead")) return false;
+    if (!nextTokenIs(b, STRING_PARAMETER_REFERENCE)) return false;
+    boolean r;
+    Marker m = enter_section_(b);
+    r = consumeToken(b, STRING_PARAMETER_REFERENCE);
+    exit_section_(b, m, STRING_PARAMETER_READ, r);
+    return r;
+  }
+
+  /* ********************************************************** */
+  // STRING_PARAMETER_TAG_START (STRING_PARAMETER_CONTROL | STRING_PARAMETER_VALUE | StringPart)* STRING_PARAMETER_TAG_END
+  static boolean StringParameterTag(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "StringParameterTag")) return false;
+    if (!nextTokenIs(b, STRING_PARAMETER_TAG_START)) return false;
+    boolean r, p;
+    Marker m = enter_section_(b, l, _NONE_);
+    r = consumeToken(b, STRING_PARAMETER_TAG_START);
+    p = r; // pin = 1
+    r = r && report_error_(b, StringParameterTag_1(b, l + 1));
+    r = p && consumeToken(b, STRING_PARAMETER_TAG_END) && r;
+    exit_section_(b, l, m, r, p, null);
+    return r || p;
+  }
+
+  // (STRING_PARAMETER_CONTROL | STRING_PARAMETER_VALUE | StringPart)*
+  private static boolean StringParameterTag_1(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "StringParameterTag_1")) return false;
+    while (true) {
+      int c = current_position_(b);
+      if (!StringParameterTag_1_0(b, l + 1)) break;
+      if (!empty_element_parsed_guard_(b, "StringParameterTag_1", c)) break;
+    }
+    return true;
+  }
+
+  // STRING_PARAMETER_CONTROL | STRING_PARAMETER_VALUE | StringPart
+  private static boolean StringParameterTag_1_0(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "StringParameterTag_1_0")) return false;
+    boolean r;
+    r = consumeToken(b, STRING_PARAMETER_CONTROL);
+    if (!r) r = consumeToken(b, STRING_PARAMETER_VALUE);
+    if (!r) r = StringPart(b, l + 1);
+    return r;
+  }
+
+  /* ********************************************************** */
+  // STRING_PART | STRING_TAG | STRING_PARAMETER_FORMAT | StringParameterRead | StringParameterTag
+  static boolean StringPart(PsiBuilder b, int l) {
+    if (!recursion_guard_(b, l, "StringPart")) return false;
+    boolean r;
+    r = consumeToken(b, STRING_PART);
+    if (!r) r = consumeToken(b, STRING_TAG);
+    if (!r) r = consumeToken(b, STRING_PARAMETER_FORMAT);
+    if (!r) r = StringParameterRead(b, l + 1);
+    if (!r) r = StringParameterTag(b, l + 1);
     return r;
   }
 

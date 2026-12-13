@@ -225,6 +225,14 @@ public class RsVisitor extends PsiElementVisitor {
     // visitLiteralExpression(o);
   }
 
+  public void visitStringParameterDeclaration(@NotNull RsStringParameterDeclaration o) {
+    visitNamedElement(o);
+  }
+
+  public void visitStringParameterRead(@NotNull RsStringParameterRead o) {
+    visitPsiElement(o);
+  }
+
   public void visitSwitchCase(@NotNull RsSwitchCase o) {
     visitPsiElement(o);
   }

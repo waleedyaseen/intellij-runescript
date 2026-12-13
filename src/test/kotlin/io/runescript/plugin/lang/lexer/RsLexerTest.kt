@@ -81,12 +81,27 @@ class RsLexerTest : BasePlatformTestCase() {
         )
     }
 
-    fun testStringTemplatesLex() {
+    fun testParameterizedStringsLex() {
         assertTokenTypes(
-            """"<str0><switch,int5,"green","red",none><str_value=<calc(1 + 2)>><at><n><shy><nbh><p,1>"""",
+            """"<str0><switch,int5,"green","red",none><int_value=calc(1 + 2)><at><n><shy><nbh><p,1>"""",
             RsElementTypes.STRING_START,
+            RsElementTypes.STRING_TAG,
+            RsElementTypes.STRING_PARAMETER_REFERENCE,
+            RsElementTypes.STRING_TAG,
+            RsElementTypes.STRING_PARAMETER_TAG_START,
+            RsElementTypes.STRING_PARAMETER_CONTROL,
+            RsElementTypes.STRING_TAG,
+            RsElementTypes.STRING_PARAMETER_REFERENCE,
+            RsElementTypes.STRING_TAG,
             RsElementTypes.STRING_PART,
-            RsElementTypes.STRING_INTERPOLATION_START,
+            RsElementTypes.STRING_TAG,
+            RsElementTypes.STRING_PART,
+            RsElementTypes.STRING_TAG,
+            RsElementTypes.STRING_PART,
+            RsElementTypes.STRING_PARAMETER_TAG_END,
+            RsElementTypes.STRING_PARAMETER_ASSIGN_START,
+            RsElementTypes.STRING_PARAMETER_NAME,
+            RsElementTypes.STRING_PARAMETER_EQUAL,
             RsElementTypes.CALC,
             RsElementTypes.LPAREN,
             RsElementTypes.INTEGER,
@@ -94,7 +109,6 @@ class RsLexerTest : BasePlatformTestCase() {
             RsElementTypes.INTEGER,
             RsElementTypes.RPAREN,
             RsElementTypes.STRING_INTERPOLATION_END,
-            RsElementTypes.STRING_PART,
             RsElementTypes.STRING_TAG,
             RsElementTypes.STRING_TAG,
             RsElementTypes.STRING_TAG,
@@ -102,6 +116,17 @@ class RsLexerTest : BasePlatformTestCase() {
             RsElementTypes.STRING_TAG,
             RsElementTypes.STRING_END,
         )
+    }
+
+    fun testLegacyBareNameRemainsAnOrdinaryInterpolation() {
+        val lexer = RsLexerAdapter(RsLexerInfo(DEFAULT_RESOLVED_DATA.types, parameterizedStrings = false))
+        lexer.start(""""<str_name>"""")
+        assertEquals(RsElementTypes.STRING_START, lexer.tokenType)
+        lexer.advance()
+        assertEquals(RsElementTypes.STRING_INTERPOLATION_START, lexer.tokenType)
+        lexer.advance()
+        assertEquals("str_name", lexer.tokenText)
+        assertEquals(RsElementTypes.IDENTIFIER, lexer.tokenType)
     }
 
     fun testJumpAndAdvancedNamesLex() {

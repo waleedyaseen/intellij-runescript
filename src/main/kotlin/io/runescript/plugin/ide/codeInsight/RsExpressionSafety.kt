@@ -23,7 +23,7 @@ internal fun RsExpression.isStableForDuplication(): Boolean = hasSafeEvaluation(
 
 private fun RsExpression.hasSafeEvaluation(use: EvaluationUse): Boolean {
     if (this is RsStringLiteralExpression) {
-        return stringLiteralContent.stringInterpolationExpressionList.all { expression ->
+        return stringLiteralContent.expressionList.all { expression ->
             expression.hasSafeEvaluation(use)
         }
     }
@@ -40,7 +40,7 @@ private fun RsExpression.hasSafeEvaluation(use: EvaluationUse): Boolean {
         is RsArrayAccessExpression,
         -> use == EvaluationUse.DISCARD
 
-        is RsStringInterpolationExpression -> expression.hasSafeEvaluation(use)
+        is RsStringInterpolationExpression -> expression?.hasSafeEvaluation(use) == true
 
         is RsParExpression -> expression.hasSafeEvaluation(use)
 
